@@ -109,7 +109,7 @@ export function useLabData() {
     const { data: res, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error) {
       if (/confirm/i.test(error.message)) return 'Email abhi confirm nahi hua. Inbox mein confirmation link dabaiye.';
-      return 'Email ya password galat hai.';
+      return 'Password galat hai.';
     }
     if (res.user?.email?.toLowerCase() !== OWNER_EMAIL) {
       await supabase.auth.signOut();

@@ -209,19 +209,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           <form onSubmit={handleLoginSubmit} className="p-6 sm:p-8 space-y-5">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                Owner Email
-              </label>
-              <input
-                type="email"
-                required
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                Password
+                Owner Password
               </label>
               <div className="relative">
                 <input
@@ -249,15 +237,6 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <span>{loginInfo}</span>
               </div>
             )}
-
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-              <button type="button" disabled={authBusy} onClick={handleForgot} className="text-blue-700 font-semibold hover:underline">
-                Password bhool gaye?
-              </button>
-              <button type="button" disabled={authBusy} onClick={handleSignUp} className="text-slate-500 hover:underline">
-                Pehli baar? Owner account banayein
-              </button>
-            </div>
 
             <div className="flex items-center gap-3 pt-2">
               <button
