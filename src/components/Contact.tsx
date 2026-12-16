@@ -166,7 +166,7 @@ export const Contact: React.FC<ContactProps> = ({ business }) => {
                   M.N Dental Lab Location: Asif Nagar / Karwan / Tappa Chabutra, Hyderabad
                 </span>
                 <a
-                  href="https://maps.google.com/?q=Tappa+Chabutra,+Karwan,+Hyderabad"
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.name + ', ' + business.address)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-cyan-300 hover:text-white underline text-[11px]"

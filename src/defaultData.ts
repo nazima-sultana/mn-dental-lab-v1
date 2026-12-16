@@ -10,7 +10,7 @@ export const DEFAULT_LAB_DATA: LabWebsiteData = {
     phone: "7981635546",
     whatsapp: "917981635546",
     email: "contact.mndentallab@gmail.com",
-    address: "Asif Nagar, Karwan, Tappa Chabutra, Hyderabad, Telangana 500006",
+    address: "Asif Nagar, Karwan, Tappa Chabutra, Hyderabad, Telangana 500067",
     area: "Asif Nagar, Karwan, Tappa Chabutra",
     city: "Hyderabad, India",
     workingHours: "Monday – Saturday: 9:30 AM – 8:30 PM (Sunday: Prior Appointment)",
@@ -184,6 +184,5 @@ export const DEFAULT_LAB_DATA: LabWebsiteData = {
       imageUrl: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=800&q=80",
       tag: "Full Arch Rehab"
     }
-  ],
-  adminPassword: "admin"
+  ]
 };

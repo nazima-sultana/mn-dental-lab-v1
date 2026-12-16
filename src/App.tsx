@@ -13,6 +13,7 @@ import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { AdminPanel } from './components/AdminPanel';
 import { useLabData } from './useLabData';
+import { OWNER_EMAIL } from './supabase';
 import { Phone, MessageCircle, Settings, CheckCircle2 } from 'lucide-react';
 
 export default function App() {
@@ -25,11 +26,20 @@ export default function App() {
     isAdminLoggedIn,
     loginAdmin,
     logoutAdmin,
+    signUpOwner,
+    sendPasswordReset,
+    updatePassword,
+    isRecovery,
     isSavedNotice,
     processImageUpload
   } = useLabData();
 
   const [isAdminOpen, setIsAdminOpen] = useState(false);
+
+  // Opening the email password-reset link should show the admin panel
+  useEffect(() => {
+    if (isRecovery) setIsAdminOpen(true);
+  }, [isRecovery]);
 
   // Check URL path or hash on mount and when hash changes
   useEffect(() => {
@@ -158,6 +168,11 @@ export default function App() {
           onClose={handleCloseAdmin}
           isLoggedIn={isAdminLoggedIn}
           onLogin={loginAdmin}
+          onSignUp={signUpOwner}
+          onForgotPassword={sendPasswordReset}
+          onUpdatePassword={updatePassword}
+          isRecovery={isRecovery}
+          ownerEmail={OWNER_EMAIL}
           onLogout={logoutAdmin}
           isSavedNotice={isSavedNotice}
           processImageUpload={processImageUpload}

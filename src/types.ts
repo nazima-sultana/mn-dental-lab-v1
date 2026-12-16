@@ -62,5 +62,4 @@ export interface LabWebsiteData {
   about: AboutConfig;
   services: ServiceItem[];
   gallery: GalleryItem[];
-  adminPassword?: string;
 }

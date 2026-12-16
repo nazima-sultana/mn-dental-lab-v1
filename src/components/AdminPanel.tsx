@@ -14,7 +14,12 @@ interface AdminPanelProps {
   onImport: (file: File) => void;
   onClose: () => void;
   isLoggedIn: boolean;
-  onLogin: (password: string) => boolean;
+  onLogin: (email: string, password: string) => Promise<string | null>;
+  onSignUp: (email: string, password: string) => Promise<string>;
+  onForgotPassword: (email: string) => Promise<string>;
+  onUpdatePassword: (newPassword: string) => Promise<string | null>;
+  isRecovery: boolean;
+  ownerEmail: string;
   onLogout: () => void;
   isSavedNotice: boolean;
   processImageUpload: (file: File) => Promise<string>;
@@ -29,12 +34,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   onClose,
   isLoggedIn,
   onLogin,
+  onSignUp,
+  onForgotPassword,
+  onUpdatePassword,
+  isRecovery,
+  ownerEmail,
   onLogout,
   isSavedNotice,
   processImageUpload
 }) => {
+  const [emailInput, setEmailInput] = useState(ownerEmail);
   const [passwordInput, setPasswordInput] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [loginInfo, setLoginInfo] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [passwordMsg, setPasswordMsg] = useState('');
   const [activeTab, setActiveTab] = useState<'business' | 'hero' | 'about' | 'services' | 'gallery' | 'backup'>('business');
   
   // Local working copy of data being edited
@@ -46,15 +61,34 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setEditableData(JSON.parse(JSON.stringify(data)));
   }, [data]);
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const success = onLogin(passwordInput);
-    if (success) {
-      setLoginError('');
-      setPasswordInput('');
-    } else {
-      setLoginError('Incorrect password. Default password is: admin (or mndental)');
-    }
+    setAuthBusy(true); setLoginError(''); setLoginInfo('');
+    const err = await onLogin(emailInput, passwordInput);
+    setAuthBusy(false);
+    if (err) setLoginError(err);
+    else setPasswordInput('');
+  };
+
+  const handleSignUp = async () => {
+    if (passwordInput.length < 6) { setLoginError('Pehle upar naya password likhiye (kam se kam 6 characters).'); return; }
+    setAuthBusy(true); setLoginError(''); setLoginInfo('');
+    setLoginInfo(await onSignUp(emailInput, passwordInput));
+    setAuthBusy(false);
+  };
+
+  const handleForgot = async () => {
+    setAuthBusy(true); setLoginError(''); setLoginInfo('');
+    setLoginInfo(await onForgotPassword(emailInput));
+    setAuthBusy(false);
+  };
+
+  const handleUpdatePassword = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    setPasswordMsg('');
+    const err = await onUpdatePassword(newPassword);
+    if (err) setPasswordMsg(err);
+    else { setNewPassword(''); setPasswordMsg('Password badal gaya!'); }
   };
 
   const handleSaveAll = () => {
@@ -130,6 +164,25 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     }
   };
 
+  // --- 0. SET NEW PASSWORD (after clicking email reset link) ---
+  if (isRecovery) {
+    return (
+      <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <form onSubmit={handleUpdatePassword} className="bg-white rounded-2xl max-w-md w-full shadow-2xl p-6 sm:p-8 space-y-4">
+          <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2"><KeyRound className="w-5 h-5 text-blue-600" />Naya Password Set Karein</h3>
+          <input
+            type="password" required autoFocus minLength={6}
+            placeholder="Naya password (min 6 characters)"
+            value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
+            className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+          />
+          {passwordMsg && <p className="text-xs text-rose-700">{passwordMsg}</p>}
+          <button type="submit" className="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm">Save New Password</button>
+        </form>
+      </div>
+    );
+  }
+
   // --- 1. LOGIN SCREEN (If not authenticated) ---
   if (!isLoggedIn) {
     return (
@@ -156,14 +209,26 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           <form onSubmit={handleLoginSubmit} className="p-6 sm:p-8 space-y-5">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                Owner Access Password
+                Owner Email
+              </label>
+              <input
+                type="email"
+                required
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                Password
               </label>
               <div className="relative">
                 <input
                   type="password"
                   required
                   autoFocus
-                  placeholder="Enter admin password..."
+                  placeholder="Enter password..."
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 pl-10"
@@ -178,19 +243,29 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <span>{loginError}</span>
               </div>
             )}
+            {loginInfo && (
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                <span>{loginInfo}</span>
+              </div>
+            )}
 
-            <div className="p-3 rounded-xl bg-blue-50 border border-blue-100 text-xs text-slate-600 space-y-1">
-              <p className="font-semibold text-blue-900">Laboratory Owner Quick Access:</p>
-              <p>Default password: <code className="font-mono font-bold bg-blue-200 px-1 py-0.5 rounded text-blue-900">admin</code></p>
-              <p className="text-[11px] text-slate-500">You can edit all text, phone, address, and upload new photos after logging in.</p>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+              <button type="button" disabled={authBusy} onClick={handleForgot} className="text-blue-700 font-semibold hover:underline">
+                Password bhool gaye?
+              </button>
+              <button type="button" disabled={authBusy} onClick={handleSignUp} className="text-slate-500 hover:underline">
+                Pehli baar? Owner account banayein
+              </button>
             </div>
 
             <div className="flex items-center gap-3 pt-2">
               <button
                 type="submit"
+                disabled={authBusy}
                 className="flex-1 py-3 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm shadow-md transition-colors flex items-center justify-center gap-2"
               >
-                <span>Unlock Owner Panel</span>
+                <span>{authBusy ? 'Please wait...' : 'Login'}</span>
               </button>
               <button
                 type="button"
@@ -228,7 +303,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               </span>
             </h1>
             <p className="text-xs text-slate-400">
-              Live Content & Photo Editor (No coding needed • Saves to Local Storage)
+              Live Content & Photo Editor (Changes go live for all visitors)
             </p>
           </div>
         </div>
@@ -238,7 +313,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           {isSavedNotice && (
             <span className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 bg-emerald-950/80 px-2.5 py-1 rounded-lg border border-emerald-500/30">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              Saved to Browser!
+              Saved & Live!
             </span>
           )}
 
@@ -1110,18 +1185,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </h3>
                   <div className="max-w-xs space-y-2">
                     <input
-                      type="text"
-                      placeholder="Enter new password"
-                      value={editableData.adminPassword || 'admin'}
-                      onChange={(e) => setEditableData({
-                        ...editableData,
-                        adminPassword: e.target.value
-                      })}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-mono"
+                      type="password"
+                      placeholder="Naya password (min 6 characters)"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs"
                     />
-                    <p className="text-[11px] text-slate-500">
-                      Changes take effect upon clicking "Save Changes".
-                    </p>
+                    <button
+                      onClick={() => handleUpdatePassword()}
+                      className="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold"
+                    >
+                      Change Password
+                    </button>
+                    {passwordMsg && <p className="text-[11px] text-slate-700">{passwordMsg}</p>}
                   </div>
                 </div>
 
