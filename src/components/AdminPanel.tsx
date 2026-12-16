@@ -238,6 +238,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               </div>
             )}
 
+            <div className="text-xs">
+              <button type="button" disabled={authBusy} onClick={handleForgot} className="text-blue-700 font-semibold hover:underline">
+                Password bhool gaye? (reset link {ownerEmail} pe aayega)
+              </button>
+            </div>
+
             <div className="flex items-center gap-3 pt-2">
               <button
                 type="submit"
