@@ -10,13 +10,13 @@ export const DEFAULT_LAB_DATA: LabWebsiteData = {
     phone: "7981635546",
     whatsapp: "917981635546",
     email: "mndental5@gmail.com",
-    address: "Asif Nagar, Karwan, Tappa Chabutra, Hyderabad, Telangana 500067",
+    address: "13-5-149/16, Asif Nagar, Karwan, Tappa Chabutra, Hyderabad, Telangana 500067",
     area: "Asif Nagar, Karwan, Tappa Chabutra",
     city: "Hyderabad, India",
     workingHours: "Monday – Saturday: 9:30 AM – 8:30 PM (Sunday: Prior Appointment)",
     emergencySupport: "Express Clinic Turnaround Available on Request",
-    // Embed map centered on Asif Nagar, Karwan, Tappa Chabutra, Hyderabad
-    mapsEmbedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3807.643329124434!2d78.43729357493466!3d17.380894083503527!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb97495b5e6fb1%3A0x67ee1c5d985dbcfb!2sTappa%20Chabutra%2C%20Karwan%2C%20Hyderabad%2C%20Telangana%20500006!5e0!3m2!1sen!2sin!4v1710420000000!5m2!1sen!2sin",
+    // Embed map for the lab address
+    mapsEmbedUrl: "https://maps.google.com/maps?q=13-5-149/16%2C%20Asif%20Nagar%2C%20Karwan%2C%20Tappa%20Chabutra%2C%20Hyderabad%2C%20Telangana%20500067&z=17&output=embed",
     experienceYears: "15+ Years",
     casesCompleted: "12,000+",
     satisfactionRate: "99.4%"
