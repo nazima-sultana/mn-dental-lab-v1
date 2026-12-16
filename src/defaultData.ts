@@ -9,7 +9,7 @@ export const DEFAULT_LAB_DATA: LabWebsiteData = {
     tagline: "Design in Esthetic Crowns & Bridges",
     phone: "7981635546",
     whatsapp: "917981635546",
-    email: "contact.mndentallab@gmail.com",
+    email: "mndental5@gmail.com",
     address: "Asif Nagar, Karwan, Tappa Chabutra, Hyderabad, Telangana 500067",
     area: "Asif Nagar, Karwan, Tappa Chabutra",
     city: "Hyderabad, India",
